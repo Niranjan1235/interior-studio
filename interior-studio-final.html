@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AURA ® — Interior Studio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0b0b0b;
+  --white:#fff;
+  --muted:rgba(255,255,255,.4);
+  --border:rgba(255,255,255,.08);
+  --accent:#c9a97e;
+}
+html{scroll-behavior:auto;} /* disable native smooth — we handle it */
+body{
+  background:var(--bg);
+  color:var(--white);
+  font-family:'Inter',sans-serif;
+  font-weight:300;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/* ══ CURSOR ══ */
+#cur,#curR{position:fixed;border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);}
+#cur{width:7px;height:7px;background:#fff;transition:transform .15s,background .2s;}
+#curR{width:34px;height:34px;border:1px solid rgba(255,255,255,.28);transition:width .3s,height .3s;}
+body:has(a:hover) #curR,body:has(.pcard:hover) #curR{width:52px;height:52px;}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:900;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:22px 48px;
+  opacity:0;transition:opacity .8s ease;
+}
+nav.show{opacity:1;}
+.logo{font-size:14px;font-weight:500;letter-spacing:.12em;color:#fff;text-decoration:none;}
+.logo sup{font-size:8px;}
+.nav-r{display:flex;gap:28px;align-items:center;}
+.nav-r a,.nav-r span{font-size:11px;letter-spacing:.14em;color:rgba(255,255,255,.65);text-decoration:none;transition:color .3s;}
+.nav-r a:hover{color:#fff;}
+
+/* ══════════════════════════════════════════════════
+   HERO SECTION — sticky pinned 280vh
+   The card is FIXED in center. Only the text zooms.
+══════════════════════════════════════════════════ */
+.hero-pin{position:relative;height:280vh;}
+.hero-sticky{
+  position:sticky;top:0;height:100vh;overflow:hidden;
+  background:var(--bg);display:flex;align-items:center;justify-content:center;
+}
+
+/* Particle canvas */
+#pc{position:absolute;inset:0;z-index:0;pointer-events:none;}
+
+/* Intro text — small, elegant, before scroll */
+.intro{
+  position:absolute;z-index:5;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(18px,2.5vw,32px);font-weight:900;
+  letter-spacing:.06em;color:#fff;
+  display:flex;gap:.35em;align-items:baseline;
+  opacity:0;transform:translateY(10px);
+  transition:opacity 1.1s cubic-bezier(.22,1,.36,1),transform 1.1s cubic-bezier(.22,1,.36,1);
+  pointer-events:none;user-select:none;white-space:nowrap;
+}
+.intro em{font-style:italic;}
+.intro.show{opacity:1;transform:translateY(0);}
+.intro.gone{opacity:0;transform:translateY(-6px);transition:opacity .4s ease,transform .4s ease;}
+
+/* Big zoom text */
+.big-wrap{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:2;pointer-events:none;user-select:none;
+  opacity:0;transform-origin:center center;will-change:transform,opacity;
+}
+.big-line{
+  font-family:'Playfair Display',serif;font-weight:900;
+  font-size:clamp(90px,15vw,200px);line-height:.87;
+  color:#fff;letter-spacing:-.01em;white-space:nowrap;
+}
+.big-line.it{font-style:italic;}
+
+/* Hero card — FIXED center, never moves */
+.hcard{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-52%);
+  width:clamp(200px,28vw,360px);
+  aspect-ratio:.73;overflow:hidden;z-index:30;
+  opacity:0;will-change:opacity;
+}
+.hcard img{
+  width:100%;height:125%;object-fit:cover;display:block;
+  will-change:transform;transition:opacity .5s ease;
+}
+
+/* Scroll cue */
+.scue{
+  position:absolute;bottom:30px;left:50%;transform:translateX(-50%);
+  z-index:40;display:flex;flex-direction:column;align-items:center;gap:7px;
+  transition:opacity .5s;
+}
+.scue span{font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);}
+.scue-line{
+  width:1px;height:40px;
+  background:linear-gradient(to bottom,rgba(255,255,255,.35),transparent);
+  animation:scuePulse 2s ease-in-out infinite;
+}
+@keyframes scuePulse{0%,100%{opacity:.7;transform:scaleY(1);}50%{opacity:.15;transform:scaleY(.35);}}
+
+
+/* ══════════════════════════════════════════════════
+   CONTENT — all sections below hero
+══════════════════════════════════════════════════ */
+.content{position:relative;z-index:10;background:var(--bg);}
+
+/* ── Tagline ── */
+.tagline{
+  display:grid;grid-template-columns:44px 1fr;gap:0;
+  padding:72px 48px 80px;border-top:1px solid var(--border);
+  overflow:hidden;
+}
+.star{font-size:18px;padding-top:6px;color:rgba(255,255,255,.6);}
+.tg-inner{}
+.tg-text{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(18px,2.3vw,28px);font-weight:400;line-height:1.65;
+  color:rgba(255,255,255,.9);max-width:660px;
+}
+.tg-link{
+  display:inline-flex;align-items:center;gap:10px;margin-top:32px;
+  font-size:11px;letter-spacing:.14em;color:#fff;text-decoration:none;
+  border-bottom:1px solid rgba(255,255,255,.28);padding-bottom:3px;
+  transition:gap .35s,border-color .3s;
+}
+.tg-link:hover{gap:20px;border-color:#fff;}
+
+/* ── Section heading row ── */
+.sh{
+  padding:0 48px 26px;
+  display:flex;justify-content:space-between;align-items:center;
+  border-bottom:1px solid var(--border);
+}
+.sh h2{font-family:'Playfair Display',serif;font-size:clamp(22px,2.8vw,36px);font-weight:400;}
+.sh a{font-size:11px;letter-spacing:.14em;color:var(--muted);text-decoration:none;transition:color .3s;}
+.sh a:hover{color:#fff;}
+
+/* ── Product grid ── */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;}
+.pcard{border-right:1px solid var(--border);border-bottom:1px solid var(--border);overflow:hidden;}
+.pcard:nth-child(even){border-right:none;}
+.pcard-img{overflow:hidden;}
+.pcard-img img{
+  width:100%;aspect-ratio:3/4;object-fit:cover;display:block;
+  transition:transform .8s cubic-bezier(.25,.46,.45,.94);
+}
+.pcard:hover .pcard-img img{transform:scale(1.06);}
+.pcard-body{padding:20px 26px 30px;}
+.pcard-cat{font-size:11px;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;}
+.pcard-name{font-family:'Playfair Display',serif;font-size:clamp(15px,1.8vw,22px);font-weight:400;}
+
+/* ── FAQ ── */
+.faq-wrap{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);}
+.faq-l{padding:72px 48px;border-right:1px solid var(--border);}
+.faq-l h2{font-family:'Playfair Display',serif;font-size:clamp(20px,2.4vw,32px);font-weight:400;line-height:1.45;}
+.fq{border-bottom:1px solid var(--border);}
+.fq-q{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:22px 44px;cursor:default;
+  font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:rgba(255,255,255,.72);transition:color .3s;user-select:none;
+}
+.fq-q:hover{color:#fff;}
+.fq-ic{font-size:18px;font-weight:200;transition:transform .32s,color .3s;flex-shrink:0;margin-left:16px;}
+.fq.open .fq-ic{transform:rotate(45deg);color:var(--accent);}
+.fq-a{
+  max-height:0;overflow:hidden;font-size:13px;line-height:1.85;color:var(--muted);
+  transition:max-height .45s ease,padding .3s;padding:0 44px;
+}
+.fq.open .fq-a{max-height:160px;padding:0 44px 26px;}
+
+/* ── Testimonial ── */
+.testi{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border);}
+.testi-l{padding:72px 48px;border-right:1px solid var(--border);}
+.testi-h{font-family:'Playfair Display',serif;font-size:clamp(28px,3.5vw,48px);font-weight:400;margin-bottom:36px;}
+.testi-img{overflow:hidden;}
+.testi-img img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:transform .7s;}
+.testi-img:hover img{transform:scale(1.04);}
+.testi-r{padding:72px 48px;display:flex;flex-direction:column;justify-content:center;}
+.testi-by{font-size:12px;letter-spacing:.08em;color:var(--accent);margin-bottom:18px;}
+.testi-q{font-family:'Playfair Display',serif;font-size:clamp(15px,1.7vw,21px);font-style:italic;line-height:1.75;color:rgba(255,255,255,.82);}
+.testi-ref{margin-top:44px;display:flex;gap:18px;align-items:flex-end;}
+.testi-ref img{width:80px;aspect-ratio:3/4;object-fit:cover;display:block;}
+.testi-ref-name{font-family:'Playfair Display',serif;font-size:17px;}
+.testi-ref-arr{font-size:18px;color:var(--accent);margin-bottom:4px;}
+
+/* ── News ── */
+.news{border-top:1px solid var(--border);padding:0 48px;}
+.news-h{padding:52px 0 44px;display:flex;justify-content:space-between;align-items:baseline;}
+.news-h h2{font-family:'Playfair Display',serif;font-size:clamp(26px,3.6vw,46px);font-weight:400;}
+.news-h a{font-size:11px;letter-spacing:.14em;color:var(--muted);text-decoration:none;transition:color .3s;}
+.news-h a:hover{color:#fff;}
+.news-grid{display:grid;grid-template-columns:1.65fr 1fr;border:1px solid var(--border);}
+.nc{overflow:hidden;border-right:1px solid var(--border);border-bottom:1px solid var(--border);}
+.nc img{width:100%;object-fit:cover;display:block;transition:transform .7s;}
+.nc:hover img{transform:scale(1.05);}
+.nc.big img{aspect-ratio:4/3;}
+.nc.sm img{aspect-ratio:16/9;}
+.news-r{display:flex;flex-direction:column;border-right:none;}
+.news-r .nc{flex:1;border-right:none;}
+.news-r .nc:last-child{border-bottom:none;}
+.nc-body{padding:20px 24px 26px;}
+.nc-date{font-size:10px;letter-spacing:.18em;color:var(--muted);margin-bottom:10px;text-transform:uppercase;}
+.nc-title{font-family:'Playfair Display',serif;font-size:clamp(15px,1.6vw,20px);font-weight:400;line-height:1.45;}
+
+/* ── Footer CTA ── */
+.fcta{padding:80px 48px 64px;border-top:1px solid var(--border);}
+.fcta h2{font-family:'Playfair Display',serif;font-size:clamp(24px,3.8vw,52px);font-weight:400;line-height:1.25;max-width:680px;}
+
+/* ── Footer grid ── */
+.ftr{padding:52px 48px;border-top:1px solid var(--border);display:grid;grid-template-columns:1.4fr 1fr 1fr 1.3fr;gap:40px;}
+.fc h4{font-size:9px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.26);margin-bottom:20px;}
+.fc ul{list-style:none;}
+.fc li{margin-bottom:12px;}
+.fc a{font-size:13px;color:rgba(255,255,255,.52);text-decoration:none;transition:color .3s;}
+.fc a:hover{color:#fff;}
+.fc input{
+  background:none;border:none;border-bottom:1px solid rgba(255,255,255,.16);
+  outline:none;color:#fff;font-size:12px;font-family:'Inter',sans-serif;
+  padding:9px 0;width:100%;letter-spacing:.04em;
+}
+.fc input::placeholder{color:rgba(255,255,255,.2);}
+.fc .addr{font-size:12px;color:rgba(255,255,255,.2);margin-top:24px;line-height:1.75;}
+.ftr-copy{
+  padding:20px 48px;border-top:1px solid var(--border);
+  display:flex;justify-content:space-between;
+  font-size:11px;color:rgba(255,255,255,.18);letter-spacing:.05em;
+}
+
+/* ══════════════════════════════════════════════════
+   SCROLL ANIMATION SYSTEM
+   
+   Three animation types:
+   1. .sa-up      — fade + slide up (standard)
+   2. .sa-left    — slide in from LEFT (text, labels)
+   3. .sa-right   — slide in from RIGHT (images, cards)
+   4. .sa-split   — text chars split/reveal with clip
+   5. .sa-line    — line by line reveal
+   
+   All driven by IntersectionObserver + CSS transitions.
+   Stagger via --sd custom property.
+══════════════════════════════════════════════════ */
+
+/* Base state — hidden */
+[data-sa]{
+  opacity:0;
+  will-change:transform,opacity;
+}
+[data-sa="up"]{transform:translateY(44px);}
+[data-sa="left"]{transform:translateX(-64px);}
+[data-sa="right"]{transform:translateX(64px);}
+[data-sa="scale"]{transform:scale(.94) translateY(20px);}
+[data-sa="clip"]{
+  clip-path:inset(0 0 100% 0);
+  opacity:1; /* clip handles visibility */
+}
+
+/* Revealed state */
+[data-sa].sa-in{
+  opacity:1;
+  transform:none;
+  clip-path:inset(0 0 0% 0);
+  transition:
+    opacity .9s cubic-bezier(.22,1,.36,1) var(--sd,0s),
+    transform .9s cubic-bezier(.22,1,.36,1) var(--sd,0s),
+    clip-path .9s cubic-bezier(.22,1,.36,1) var(--sd,0s);
+}
+
+/* Stagger helpers */
+.sd0{--sd:0s;} .sd1{--sd:.08s;} .sd2{--sd:.16s;} .sd3{--sd:.26s;}
+.sd4{--sd:.36s;} .sd5{--sd:.48s;} .sd6{--sd:.62s;}
+
+/* Image wipe-in from side (used on pcard-img) */
+.img-wipe{position:relative;overflow:hidden;}
+.img-wipe::after{
+  content:'';position:absolute;inset:0;
+  background:var(--bg);
+  transform:translateX(0%);
+  transition:transform 1s cubic-bezier(.76,0,.24,1) var(--sd,0s);
+  z-index:2;pointer-events:none;
+}
+.img-wipe.wipe-left::after{transform-origin:right;}
+.img-wipe.wipe-right::after{transform-origin:left;}
+.img-wipe.wipe-in::after{transform:translateX(101%)!important;}
+
+/* Word-by-word slide effect for big headings */
+.word-anim .word{
+  display:inline-block;overflow:hidden;vertical-align:bottom;
+}
+.word-anim .word span{
+  display:inline-block;
+  transform:translateY(110%);
+  transition:transform .8s cubic-bezier(.22,1,.36,1);
+}
+.word-anim.words-in .word span{transform:translateY(0);}
+.word-anim .word:nth-child(1) span{transition-delay:.02s;}
+.word-anim .word:nth-child(2) span{transition-delay:.1s;}
+.word-anim .word:nth-child(3) span{transition-delay:.18s;}
+.word-anim .word:nth-child(4) span{transition-delay:.27s;}
+.word-anim .word:nth-child(5) span{transition-delay:.36s;}
+.word-anim .word:nth-child(6) span{transition-delay:.46s;}
+.word-anim .word:nth-child(7) span{transition-delay:.57s;}
+.word-anim .word:nth-child(8) span{transition-delay:.68s;}
+
+/* Responsive */
+@media(max-width:768px){
+  .big-line{font-size:16vw;}
+  .hcard{width:58vw;}
+  .pgrid,.faq-wrap,.testi,.news-grid,.ftr{grid-template-columns:1fr;}
+  .pcard:nth-child(even){border-right:1px solid var(--border);}
+  nav,.tagline,.sh,.fcta,.news,.ftr-copy{padding-left:20px;padding-right:20px;}
+  .faq-l,.testi-l,.testi-r{padding:44px 20px;}
+  .fq-q,.fq-a{padding-left:20px;padding-right:20px;}
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+<div id="curR"></div>
+
+<nav id="nav">
+  <a href="#" class="logo">AURENZA <sup>®</sup></a>
+  <div class="nav-r">
+    <span>CART (0)</span>
+    <a href="#">MENU</a>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero-pin" id="heroPin">
+  <div class="hero-sticky">
+    <canvas id="pc"></canvas>
+
+    <!-- Intro: small text, pre-scroll -->
+    <div class="intro" id="intro">AURENZA <em>Studio</em></div>
+
+    <!-- Big text — zooms on scroll -->
+    <div class="big-wrap" id="bigWrap">
+      <div class="big-line">AURENZA</div>
+      <div class="big-line it">Studio</div>
+    </div>
+
+    <!-- Fixed photo card -->
+    <div class="hcard" id="hcard">
+      <img id="himg" src="https://images.unsplash.com/photo-1600210491892-03d54730d73a?w=900&q=85" alt="Interior">
+    </div>
+
+    <div class="scue" id="scue">
+      <span>Scroll</span>
+      <div class="scue-line"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CONTENT ══ -->
+<div class="content">
+
+  <!-- Tagline -->
+  <section class="tagline">
+    <div class="star" data-sa="left">✳</div>
+    <div class="tg-inner">
+      <p class="tg-text word-anim" id="taglineText">Each space we design brings warmth, balance, and quiet confidence to your life. Created to endure.</p>
+      <a href="#" class="tg-link" data-sa="up" style="--sd:.5s">See All Projects &nbsp;→</a>
+    </div>
+  </section>
+
+  <!-- Projects header -->
+  <div class="sh">
+    <h2 data-sa="left">Our Projects</h2>
+    <a href="#" data-sa="right">See All Projects →</a>
+  </div>
+
+  <!-- Products row 1 -->
+  <div class="pgrid">
+    <div class="pcard">
+      <div class="pcard-img img-wipe wipe-left">
+        <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=900&q=85" alt="">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat" data-sa="up" style="--sd:.1s">( Residential · Mumbai )</div>
+        <div class="pcard-name" data-sa="up" style="--sd:.2s">The Ivory Residence</div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img img-wipe wipe-right">
+        <img src="https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900&q=85" alt="">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat" data-sa="up" style="--sd:.2s">( Living Space · Bangalore )</div>
+        <div class="pcard-name" data-sa="up" style="--sd:.3s">Warm Stone Loft</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq-wrap">
+    <div class="faq-l">
+      <h2 class="word-anim" id="faqHeading">Questions you might have — answered simply and honestly.</h2>
+    </div>
+    <div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">Where is your studio based?<span class="fq-ic">+</span></div><div class="fq-a">Our main studio is in Bangalore, India. We take on residential and commercial projects across India and select international locations.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">What type of interiors do you design?<span class="fq-ic">+</span></div><div class="fq-a">We specialise in residential homes, boutique hospitality, and select commercial spaces. Every project is a unique collaboration.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">Are your projects made to order?<span class="fq-ic">+</span></div><div class="fq-a">Yes — every design is bespoke and created specifically for your space, lifestyle, and vision. We do not use off-the-shelf templates.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">How long does a full project take?<span class="fq-ic">+</span></div><div class="fq-a">A typical residential project takes 4–8 months from initial concept to final installation, depending on scope and complexity.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">Do you work outside Bangalore?<span class="fq-ic">+</span></div><div class="fq-a">Absolutely. We have completed projects in Mumbai, Delhi, Hyderabad, and internationally. Travel costs are discussed transparently.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">Can I visit a completed project?<span class="fq-ic">+</span></div><div class="fq-a">With client permission, we occasionally arrange viewings. Reach out to us directly and we will see what can be arranged.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">How do I care for custom furniture?<span class="fq-ic">+</span></div><div class="fq-a">Each piece comes with a care guide. Natural materials are best treated with gentle, pH-neutral products and kept from prolonged direct sunlight.</div></div>
+      <div class="fq"><div class="fq-q" onclick="fqT(this)">Do you offer fully custom projects?<span class="fq-ic">+</span></div><div class="fq-a">Yes — custom projects are a core part of what we do. Get in touch with your brief and we will schedule an initial consultation.</div></div>
+    </div>
+  </div>
+
+  <!-- Products row 2 -->
+  <div class="pgrid">
+    <div class="pcard">
+      <div class="pcard-img img-wipe wipe-left">
+        <img src="https://images.unsplash.com/photo-1631049307264-da0ec9d70304?w=900&q=85" alt="">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat" data-sa="up" style="--sd:.1s">( Bedroom · Bangalore )</div>
+        <div class="pcard-name" data-sa="up" style="--sd:.2s">Serene Retreat Suite</div>
+      </div>
+    </div>
+    <div class="pcard">
+      <div class="pcard-img img-wipe wipe-right">
+        <img src="https://images.unsplash.com/photo-1615529328331-f8917597711f?w=900&q=85" alt="">
+      </div>
+      <div class="pcard-body">
+        <div class="pcard-cat" data-sa="up" style="--sd:.2s">( Living · Pune )</div>
+        <div class="pcard-name" data-sa="up" style="--sd:.3s">Terracotta House</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Testimonial -->
+  <div class="testi">
+    <div class="testi-l">
+      <h2 class="testi-h word-anim" id="testiHead">Customers Say</h2>
+      <div class="testi-img img-wipe wipe-left">
+        <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900&q=85" alt="">
+      </div>
+    </div>
+    <div class="testi-r">
+      <div class="testi-by" data-sa="up">Priya Nair, Mumbai</div>
+      <p class="testi-q" data-sa="up" style="--sd:.15s">"When I first reached out, I only had a vague idea of what I wanted — something simple but full of character. The team listened carefully, helped me choose the right materials and finishes, and kept me updated through every stage. When the space was finally revealed, it felt exactly right — minimal, warm, and perfectly balanced. It became the centrepiece of our home."</p>
+      <div class="testi-ref" data-sa="up" style="--sd:.3s">
+        <img src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=300&q=80" alt="">
+        <div>
+          <div class="testi-ref-arr">→</div>
+          <div class="testi-ref-name">Coastal Kitchen</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- News -->
+  <div class="news">
+    <div class="news-h">
+      <h2 class="word-anim" id="newsHead">Latest News</h2>
+      <a href="#" data-sa="right">All Articles →</a>
+    </div>
+    <div class="news-grid">
+      <div class="nc big img-wipe wipe-left">
+        <img src="https://images.unsplash.com/photo-1616137422495-1e9e46e2aa77?w=1000&q=85" alt="">
+        <div class="nc-body">
+          <div class="nc-date" data-sa="up">Dec 16, 2025</div>
+          <div class="nc-title" data-sa="up" style="--sd:.1s">Why Natural Materials Are Defining Modern Interior Design</div>
+        </div>
+      </div>
+      <div class="news-r">
+        <div class="nc sm img-wipe wipe-right">
+          <img src="https://images.unsplash.com/photo-1567016432779-094069958ea5?w=700&q=85" alt="">
+          <div class="nc-body">
+            <div class="nc-date" data-sa="up">Dec 15, 2025</div>
+            <div class="nc-title" data-sa="up" style="--sd:.1s">From Raw Space to Sculpted Form</div>
+          </div>
+        </div>
+        <div class="nc sm img-wipe wipe-right" style="--sd:.15s">
+          <img src="https://images.unsplash.com/photo-1586023492125-27b2c045efd7?w=700&q=85" alt="">
+          <div class="nc-body">
+            <div class="nc-date" data-sa="up">Dec 10, 2025</div>
+            <div class="nc-title" data-sa="up" style="--sd:.1s">Light as Architecture: A New Perspective</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer CTA -->
+  <div class="fcta">
+    <h2 class="word-anim" id="ctaHead">We create unique, lasting spaces for thoughtful living.</h2>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="ftr">
+      <div class="fc" data-sa="up">
+        <h4>Contact</h4>
+        <ul>
+          <li><a href="#">+91 98765 43210</a></li>
+          <li><a href="#">hello@aura.studio</a></li>
+          <li><a href="#">Instagram</a></li>
+          <li><a href="#">Pinterest</a></li>
+        </ul>
+        <p class="addr">12 Indiranagar High Road<br>Bangalore 560 038</p>
+      </div>
+      <div class="fc" data-sa="up" style="--sd:.1s">
+        <h4>Studio</h4>
+        <ul>
+          <li><a href="#">About Us</a></li>
+          <li><a href="#">Our Process</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="fc" data-sa="up" style="--sd:.2s">
+        <h4>Work</h4>
+        <ul>
+          <li><a href="#">Projects</a></li>
+          <li><a href="#">Services</a></li>
+          <li><a href="#">Journal</a></li>
+          <li><a href="#">Gallery</a></li>
+        </ul>
+      </div>
+      <div class="fc" data-sa="up" style="--sd:.3s">
+        <h4>Newsletter</h4>
+        <p style="font-size:12px;color:rgba(255,255,255,.28);margin-bottom:14px;line-height:1.65;">Subscribe and get 10% off your first consultation.</p>
+        <input type="email" placeholder="Your email address →">
+      </div>
+    </div>
+    <div class="ftr-copy">
+      <span>© 2026 Aura Studio. All rights reserved.</span>
+      <span>Bangalore · Mumbai · Delhi</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ════════════════════════════════════════════
+   CURSOR
+════════════════════════════════════════════ */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function curTick(){
+  cur.style.left=mx+'px';cur.style.top=my+'px';
+  rx+=(mx-rx)*.1;ry+=(my-ry)*.1;
+  curR.style.left=rx+'px';curR.style.top=ry+'px';
+  requestAnimationFrame(curTick);
+})();
+
+/* ════════════════════════════════════════════
+   PARTICLES
+════════════════════════════════════════════ */
+const cnv=document.getElementById('pc'),ctx=cnv.getContext('2d');
+let W,H,pts=[];
+function rsz(){W=cnv.width=innerWidth;H=cnv.height=innerHeight;}
+rsz();addEventListener('resize',rsz);
+class P{
+  constructor(){this.re();}
+  re(){
+    this.x=Math.random()*W;this.y=Math.random()*H;
+    this.r=Math.random()*.7+.2;
+    this.vx=(Math.random()-.5)*.1;this.vy=(Math.random()-.5)*.1;
+    this.a=Math.random()*.3+.05;
+    this.l=0;this.ml=Math.random()*260+180;
+  }
+  upd(){
+    this.x+=this.vx;this.y+=this.vy;this.l++;
+    if(this.l>this.ml||this.x<0||this.x>W||this.y<0||this.y>H)this.re();
+  }
+  drw(){
+    const f=Math.min(this.l/50,(this.ml-this.l)/50,1);
+    ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);
+    ctx.fillStyle=`rgba(255,255,255,${this.a*f})`;ctx.fill();
+  }
+}
+for(let i=0;i<100;i++)pts.push(new P());
+(function pTick(){ctx.clearRect(0,0,W,H);pts.forEach(p=>{p.upd();p.drw();});requestAnimationFrame(pTick);})();
+
+/* ════════════════════════════════════════════
+   WORD SPLITTER — wraps each word for slide-up
+════════════════════════════════════════════ */
+function splitWords(el){
+  if(!el||el.dataset.split) return;
+  el.dataset.split='1';
+  const words=el.textContent.trim().split(/\s+/);
+  el.innerHTML=words.map(w=>`<span class="word"><span>${w}</span></span>`).join(' ');
+}
+// Split all word-anim elements
+document.querySelectorAll('.word-anim').forEach(el=>splitWords(el));
+
+/* ════════════════════════════════════════════
+   PRELOAD HERO IMAGES
+════════════════════════════════════════════ */
+const IMGS=[
+  'https://images.unsplash.com/photo-1600210491892-03d54730d73a?w=900&q=85',
+  'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=900&q=85',
+  'https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=900&q=85',
+];
+IMGS.forEach(s=>{const i=new Image();i.src=s;});
+
+/* ════════════════════════════════════════════
+   INTRO LOAD SEQUENCE
+════════════════════════════════════════════ */
+const introEl=document.getElementById('intro');
+const navEl=document.getElementById('nav');
+setTimeout(()=>introEl.classList.add('show'),350);
+setTimeout(()=>navEl.classList.add('show'),1200);
+
+/* ════════════════════════════════════════════
+   HERO SCROLL ENGINE
+   ─────────────────────────────────────────
+   Key: use LERP on a target scale so the zoom
+   feels physically smooth — no sudden jumps.
+   
+   p=0       : intro text visible, big-wrap invisible
+   p=0.04    : intro fades, big-wrap fades in at scale 1
+   p=0.04→0.8: big-wrap SCALES from 1 → 6.2 (smooth lerp)
+   p=0.13    : hcard fades in (opacity 0→1 over 0.1 range)
+   p=0.62    : big-wrap starts fading
+   p=0.80    : big-wrap fully gone
+   p=1       : everything done
+════════════════════════════════════════════ */
+const heroPin=document.getElementById('heroPin');
+const bigWrap=document.getElementById('bigWrap');
+const hcard=document.getElementById('hcard');
+const himg=document.getElementById('himg');
+const scue=document.getElementById('scue');
+
+// Lerped scale — avoids jarring jumps
+let currentScale=1;
+let targetScale=1;
+let lastImg=0,swapping=false;
+let introGone=false;
+
+function swapImg(idx){
+  if(swapping||idx===lastImg||idx>=IMGS.length)return;
+  swapping=true;
+  himg.style.opacity='0';
+  setTimeout(()=>{
+    himg.src=IMGS[idx];
+    himg.style.opacity='1';
+    lastImg=idx;
+    setTimeout(()=>swapping=false,520);
+  },260);
+}
+
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function remap(v,a,b,c,d){return c+(d-c)*clamp((v-a)/(b-a),0,1);}
+// Ultra-smooth ease — quintic out
+function easeQ(t){return 1-Math.pow(1-t,5);}
+
+let rafId=null;
+function heroLoop(){
+  // Smooth lerp toward target
+  currentScale+=(targetScale-currentScale)*0.07;
+
+  bigWrap.style.transform=`scale(${currentScale.toFixed(4)})`;
+
+  // Keep looping only if still animating
+  if(Math.abs(currentScale-targetScale)>0.001){
+    rafId=requestAnimationFrame(heroLoop);
+  } else {
+    rafId=null;
+  }
+}
+
+function startLoop(){
+  if(!rafId) rafId=requestAnimationFrame(heroLoop);
+}
+
+let hticking=false;
+window.addEventListener('scroll',()=>{
+  if(!hticking){requestAnimationFrame(heroUpdate);hticking=true;}
+},{passive:true});
+
+function heroUpdate(){
+  hticking=false;
+  const sy=window.scrollY;
+  const pinTop=heroPin.offsetTop;
+  const pinH=heroPin.offsetHeight;
+  const vh=window.innerHeight;
+  const raw=(sy-pinTop)/(pinH-vh);
+  const p=clamp(raw,0,1);
+
+  /* Intro hide */
+  if(p>0.03&&!introGone){
+    introGone=true;
+    introEl.classList.add('gone');
+    introEl.classList.remove('show');
+  } else if(p<=0.01&&introGone){
+    introGone=false;
+    introEl.classList.remove('gone');
+    introEl.classList.add('show');
+  }
+
+  /* Scroll cue */
+  scue.style.opacity=clamp(1-p*15,0,1)+'';
+
+  /* BIG TEXT — opacity */
+  let tOp;
+  if(p<0.04) tOp=remap(p,0.03,0.07,0,1);
+  else if(p<0.60) tOp=1;
+  else tOp=remap(p,0.60,0.78,1,0);
+  bigWrap.style.opacity=tOp.toFixed(3);
+
+  /* TARGET SCALE — drives the lerp loop */
+  // Goes from 1 at p=0.04 up to 6.2 at p=0.82 (eased)
+  targetScale=1+easeQ(clamp((p-0.04)/0.78,0,1))*5.2;
+  startLoop();
+
+  /* HERO CARD opacity */
+  let cOp;
+  if(p<0.11) cOp=0;
+  else if(p<0.22) cOp=remap(p,0.11,0.22,0,1);
+  else cOp=1;
+  hcard.style.opacity=cOp.toFixed(3);
+
+  /* Image pan inside card */
+  const pan=remap(p,0.1,0.92,-8,5);
+  himg.style.transform=`translateY(${pan.toFixed(2)}%)`;
+
+  /* Image swaps */
+  if(p>=0.44) swapImg(2);
+  else if(p>=0.24) swapImg(1);
+  else swapImg(0);
+}
+heroUpdate();
+
+/* ════════════════════════════════════════════
+   SCROLL ANIMATIONS — IntersectionObserver
+   Handles:
+   - [data-sa] fade/slide elements
+   - .img-wipe image curtain reveal
+   - .word-anim word-by-word slide up
+════════════════════════════════════════════ */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(!e.isIntersecting) return;
+    const el=e.target;
+
+    // Standard data-sa elements
+    if(el.hasAttribute('data-sa')){
+      el.classList.add('sa-in');
+      io.unobserve(el);
+    }
+    // Image wipe curtain
+    if(el.classList.contains('img-wipe')){
+      el.classList.add('wipe-in');
+      io.unobserve(el);
+    }
+    // Word animation
+    if(el.classList.contains('word-anim')){
+      el.classList.add('words-in');
+      io.unobserve(el);
+    }
+  });
+},{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+
+// Observe all animated elements
+document.querySelectorAll('[data-sa]').forEach(el=>io.observe(el));
+document.querySelectorAll('.img-wipe').forEach(el=>io.observe(el));
+document.querySelectorAll('.word-anim').forEach(el=>io.observe(el));
+
+/* ════════════════════════════════════════════
+   FAQ
+════════════════════════════════════════════ */
+function fqT(el){
+  const item=el.parentElement;
+  const open=item.classList.contains('open');
+  document.querySelectorAll('.fq').forEach(i=>i.classList.remove('open'));
+  if(!open) item.classList.add('open');
+}
+</script>
+</body>
+</html>
